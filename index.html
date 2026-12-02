@@ -53,6 +53,9 @@
   .tag{font-size:11px;font-weight:700;letter-spacing:1px;padding:4px 9px;border-radius:6px;border:1px solid #2FD67B;color:#2FD67B}
   .tag.off{border-color:rgba(255,255,255,.15);color:#77777f}
   .cta{display:inline-block;background:var(--acc);color:#0B0B0F;font-weight:800;font-size:13px;padding:8px 14px;border-radius:8px;text-decoration:none;white-space:nowrap}
+  h1 .nb{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:1.5em;margin-right:14px;padding:4px 12px 6px;background:var(--acc);color:#0B0B0F;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72em;font-style:normal;letter-spacing:-1px;border-radius:6px;transform:skewX(-12deg);box-shadow:0 0 0 3px #0B0B0F,0 0 0 4px var(--acc),0 0 26px var(--glow,rgba(198,255,0,.2))}
+  h1 .nb i{font-style:normal;font-size:.55em;margin-right:1px;opacity:.75}
+  .facts b .fl{display:inline;letter-spacing:0;text-transform:none;color:inherit;font-size:1.25em;margin-right:7px;vertical-align:-2px}
   .banner{margin:0 -22px;height:190px;background:#1C1C22 center/cover no-repeat}
   header.has-banner{padding-top:0}
   .who{display:flex;align-items:flex-end;gap:16px;position:relative}
@@ -77,6 +80,8 @@
   // Tout ce qui vient du pilote est écrit comme du texte, jamais comme du code.
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function section(title, body) { return body ? '<section><h2>' + title + '</h2>' + body + '</section>' : ''; }
+  // Drapeau à partir du code pays (CH → 🇨🇭).
+  function flagOf(code) { return /^[A-Za-z]{2}$/.test(code || '') ? String.fromCodePoint.apply(null, code.toUpperCase().split('').map(function (c) { return 127397 + c.charCodeAt(0); })) : ''; }
   function fail(text) { app.innerHTML = '<div class="empty">' + text + '</div>'; }
 
   // Suivi parent ou coach : ?s=<lien privé>, lu par une fonction serveur qui ne rend que ce résumé.
@@ -118,18 +123,19 @@
         document.documentElement.style.setProperty('--acc', cu.accent);
         document.documentElement.style.setProperty('--glow', 'rgba(' + rgb + ',.2)');
       }
-      var banner = img(cu.banner), avatar = img(cu.avatar), gallery = (cu.gallery || []).map(img).filter(Boolean).slice(0, 4);
+      var banner = null, avatar = null, // style d'origine gardé : pas de bannière ni de photo de profil
+         gallery = (cu.gallery || []).map(img).filter(Boolean).slice(0, 4);
       var who = (banner || avatar) ? '<div class="who"><div class="av"' + (avatar ? ' style="background-image:url(' + avatar + ')"' : '') + '>' + (d.number ? '<div class="nb">' + esc(d.number) + '</div>' : '') + '</div></div>' : '';
       var html = '<header' + (banner ? ' class="has-banner"' : '') + '>' + (banner ? '<div class="banner" style="background-image:url(' + banner + ')"></div>' : '') + who +
         (d.number && !who ? '<div class="num">' + esc(d.number) + '</div>' : '') +
         '<div class="kick">PILOTE' + (d.season ? ' · SAISON ' + esc(d.season) : '') + '</div>' +
-        '<h1>' + esc(d.name) + '</h1>' + (d.identity ? '<div class="id">' + esc(d.identity) + '</div>' : '') +
+        '<h1>' + (d.number ? '<span class="nb"><i>#</i>' + esc(d.number) + '</span>' : '') + esc(d.name) + '</h1>' + (d.identity ? '<div class="id">' + esc(d.identity) + '</div>' : '') +
         (cu.tagline ? '<div class="tagline">' + esc(cu.tagline) + '</div>' : '') +
         (d.goal ? '<div class="goal">Objectif : ' + esc(d.goal) + '</div>' : '') +
         ((d.highlights || []).length ? '<div class="stats">' + d.highlights.map(function (h) { return '<div><b>' + esc(h.value) + '</b><span>' + esc(h.label) + '</span></div>'; }).join('') + '</div>' : '') + '</header>';
 
       html += section('Le pilote', (d.pitch ? '<p>' + esc(d.pitch) + '</p>' : '') + (d.bio ? '<p style="margin-top:8px">' + esc(d.bio) + '</p>' : '') +
-        ((d.facts || []).length ? '<div class="facts">' + d.facts.map(function (f) { return '<div><span>' + esc(f.label) + '</span><b>' + esc(f.value) + '</b></div>'; }).join('') + '</div>' : ''));
+        ((d.facts || []).length ? '<div class="facts">' + d.facts.map(function (f) { var fl = /^pays$/i.test(f.label) ? flagOf(d.paysCode) : ''; return '<div><span>' + esc(f.label) + '</span><b>' + (fl ? '<span class="fl">' + fl + '</span>' : '') + esc(f.value) + '</b></div>'; }).join('') + '</div>' : ''));
       html += section('Ambitions', (d.ambitions || []).length ? '<div class="cards">' + d.ambitions.map(function (a) { return '<div class="card"><small>' + esc(a.label).toUpperCase() + '</small><b>' + esc(a.value) + '</b></div>'; }).join('') + '</div>' : '');
       if (gallery.length) html += section('En images', '<div class="gal">' + gallery.map(function (u) { return '<div style="background-image:url(' + u + ')"></div>'; }).join('') + '</div>');
       if (show('journey')) html += section('Parcours', (d.journey || []).map(function (j) { return '<div class="row"><span>' + esc(j.saison) + '</span><b>' + esc(j.titre) + (j.description ? '<br><small style="color:#8b8b95;font-weight:400">' + esc(j.description) + '</small>' : '') + '</b></div>'; }).join(''));
