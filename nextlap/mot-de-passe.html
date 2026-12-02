@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- Page « Nouveau mot de passe » (2 décembre 2026) : ouverte par le bouton de l'e-mail
+     « Mot de passe oublié » (lib/passwordReset.ts). Supabase arrive ici avec une session de
+     récupération dans l'adresse (#access_token=…&type=recovery) ; la page la lit et enregistre
+     le nouveau mot de passe. En ligne sur nextlap-app.github.io/nextlap/mot-de-passe.html.
+     La clé ci-dessous est la clé PUBLIQUE de l'app (anon), protégée par les règles RLS. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0B0F">
+<title>Nouveau mot de passe · NextLap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0B0B0F; --card:#1C1C22; --neon:#C6FF00; --text:#FFFFFF; --muted:#A3A3AD; --line:#2A2A32; --danger:#FF4D5E; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--text); font-family:Archivo, Helvetica, Arial, sans-serif; }
+  main { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px 16px; }
+  .card { width:100%; max-width:440px; background:var(--card); border-radius:14px; border-top:3px solid var(--neon); padding:36px 28px 30px; }
+  .brand { display:flex; align-items:center; gap:12px; margin-bottom:28px; }
+  .brand img { width:48px; height:48px; border-radius:11px; display:block; }
+  .brand span { font-family:'Archivo Black', 'Arial Black', sans-serif; font-style:italic; font-size:22px; letter-spacing:1px; }
+  .kicker { margin:0 0 10px; font-size:12px; font-weight:600; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+  h1 { margin:0 0 16px; font-family:'Archivo Black', 'Arial Black', sans-serif; font-style:italic; font-size:30px; line-height:1.1; text-transform:uppercase; }
+  p { margin:0; font-size:16px; line-height:1.55; color:#D6D6DC; }
+  .steps { margin:24px 0 0; padding:0; list-style:none; border-top:1px solid var(--line); }
+  .steps li { display:flex; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); font-size:15px; line-height:1.45; color:#D6D6DC; }
+  .steps b { font-family:'Archivo Black', 'Arial Black', sans-serif; color:var(--neon); min-width:18px; }
+  .error h1 { color:var(--text); }
+  .error .kicker { color:var(--danger); }
+  footer { margin-top:24px; font-size:12px; color:#6E6E78; text-align:center; }
+  footer a { color:var(--muted); }
+
+  label { display:block; margin:18px 0 6px; font-size:12px; font-weight:600; letter-spacing:1.5px; color:var(--muted); text-transform:uppercase; }
+  input { width:100%; height:50px; border-radius:10px; border:1px solid var(--line); background:#121216; color:var(--text); font:16px Archivo, Helvetica, Arial, sans-serif; padding:0 14px; }
+  input:focus { outline:none; border-color:var(--neon); }
+  button { width:100%; height:52px; margin-top:22px; border:0; border-radius:10px; background:var(--neon); color:#0B0B0F; font-family:'Archivo Black', 'Arial Black', sans-serif; font-style:italic; font-size:16px; text-transform:uppercase; cursor:pointer; }
+  button:disabled { opacity:.5; }
+  .msg { margin-top:14px; font-size:14px; line-height:1.45; color:var(--danger); min-height:20px; }
+  .hidden { display:none; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<main>
+  <div class="card" id="card">
+    <div class="brand"><img src="logo.png" alt=""><span>NEXTLAP</span></div>
+    <p class="kicker" id="kicker">Mot de passe oublié</p>
+    <h1 id="title">Nouveau mot de passe</h1>
+    <p id="text">Choisis ton nouveau mot de passe : 6 caractères minimum.</p>
+    <form id="form" class="hidden" autocomplete="off">
+      <label for="p1">Nouveau mot de passe</label>
+      <input id="p1" type="password" autocomplete="new-password" minlength="6" required>
+      <label for="p2">Encore une fois</label>
+      <input id="p2" type="password" autocomplete="new-password" minlength="6" required>
+      <button id="go" type="submit">Enregistrer</button>
+      <p class="msg" id="msg"></p>
+    </form>
+  </div>
+  <footer>Une question : <a href="mailto:nextlap.contact@gmail.com">nextlap.contact@gmail.com</a></footer>
+</main>
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  function show(kicker, title, text, isError) {
+    $('kicker').textContent = kicker; $('title').textContent = title; $('text').textContent = text;
+    $('form').classList.add('hidden');
+    if (isError) $('card').classList.add('error');
+  }
+  // Lien expiré ou déjà utilisé : Supabase le signale dans l'adresse (#error=…).
+  var h = new URLSearchParams(location.hash.slice(1));
+  var q = new URLSearchParams(location.search);
+  if (h.get('error') || q.get('error')) {
+    show('Lien expiré', 'Lien plus valable', 'Ce lien ne sert qu’une fois et expire au bout d’une heure. Dans l’app, appuie de nouveau sur « Mot de passe oublié ? » pour en recevoir un nouveau.', true);
+  } else {
+    var sb = supabase.createClient('https://wooesoouihkvknpprndz.supabase.co', 'sb_publishable_gm-kEYDIjWrIbsykdBzPLQ_Xsjo-IUm', { auth: { detectSessionInUrl: true, persistSession: false, flowType: 'implicit' } });
+    sb.auth.getSession().then(function (r) {
+      if (location.hash) history.replaceState(null, '', location.pathname);
+      if (!r.data.session) {
+        show('Lien incomplet', 'Ouvre le lien de l’e-mail', 'Cette page s’ouvre depuis le bouton de l’e-mail « Mot de passe oublié ». Dans l’app, appuie sur « Mot de passe oublié ? » pour le recevoir.', true);
+        return;
+      }
+      $('form').classList.remove('hidden');
+    });
+    $('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var p1 = $('p1').value, p2 = $('p2').value;
+      if (p1.length < 6) { $('msg').textContent = 'Mot de passe trop court : 6 caractères minimum.'; return; }
+      if (p1 !== p2) { $('msg').textContent = 'Les deux mots de passe ne sont pas identiques.'; return; }
+      $('go').disabled = true; $('msg').textContent = '';
+      sb.auth.updateUser({ password: p1 }).then(function (r) {
+        $('go').disabled = false;
+        if (r.error) {
+          $('msg').textContent = /same|different/i.test(r.error.message) ? 'Choisis un mot de passe différent de l’ancien.' : 'Enregistrement impossible : ' + r.error.message;
+          return;
+        }
+        sb.auth.signOut();
+        show('C’est bon', 'Mot de passe changé', 'Ouvre NextLap et connecte-toi avec ton nouveau mot de passe.', false);
+      });
+    });
+  }
+</script>
+</body>
+</html>
