@@ -79,7 +79,7 @@
     sb.auth.getSession().then(function (r) {
       if (location.hash) history.replaceState(null, '', location.pathname);
       if (!r.data.session) {
-        show('Lien incomplet', 'Ouvre le lien de l’e-mail', 'Cette page s’ouvre depuis le bouton de l’e-mail « Mot de passe oublié ». Dans l’app, appuie sur « Mot de passe oublié ? » pour le recevoir.', true);
+        show('Lien incomplet', 'Ouvre le lien de l’e‑mail', 'Cette page s’ouvre depuis le bouton de l’e‑mail « Mot de passe oublié ». Dans l’app, appuie sur « Mot de passe oublié ? » pour le recevoir.', true);
         return;
       }
       $('form').classList.remove('hidden');
