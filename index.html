@@ -11,7 +11,7 @@
 <title>Pilote · NextLap</title>
 <meta name="robots" content="noindex">
 <style>
-  :root{--acc:#C6FF00}
+  :root{--acc:#C6FF00;--acc2:var(--acc);--glow2:var(--glow,rgba(198,255,0,.2))}
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#0B0B0F;color:#fff;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
   .wrap{max-width:760px;margin:0 auto;padding:0 22px 60px}
@@ -92,6 +92,35 @@
     .row{text-align:left}
     footer{justify-content:center;gap:12px;flex-wrap:wrap;text-align:center}
   }
+  /* Haut refait (2 décembre 2026) */
+  header.hero{padding:60px 22px 30px;background:radial-gradient(90% 60% at 100% 0%,var(--glow,rgba(198,255,0,.2)),transparent 70%),radial-gradient(70% 50% at 0% 55%,var(--glow2),transparent 70%)}
+  header.hero::before{display:none}
+  .who2{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}
+  .who2 h1{margin:0}
+  .nb2{font-size:40px;line-height:1;font-weight:900;font-style:italic;letter-spacing:-1px;padding:6px 14px 8px;border-radius:12px;color:#0B0B0F;background:linear-gradient(135deg,var(--acc),var(--acc2));transform:skewX(-10deg);box-shadow:0 8px 30px var(--glow,rgba(198,255,0,.25))}
+  .nb2 i{font-style:normal;font-size:.55em;opacity:.7;margin-right:2px;vertical-align:.45em}
+  .stats2{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px}
+  .st{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .st .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--acc),var(--acc2));margin-bottom:8px}
+  .st .ic svg{width:19px;height:19px;fill:none;stroke:#0B0B0F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .st b{font-size:24px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .st small{font-size:10px;letter-spacing:1.5px;color:#A3A3AD}
+  .pchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .pchips span{background:#16161b;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:8px 14px;font-size:14px;font-weight:700}
+  .palma .pl{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+  .palma .md{font-size:22px}
+  .palma b{flex:1;font-weight:700;text-align:left}
+  .palma em{font-style:normal;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+  .mind{font-size:19px;font-style:italic;line-height:1.5;color:#fff;padding:18px 20px;border-radius:16px;background:linear-gradient(135deg,var(--glow,rgba(198,255,0,.16)),var(--glow2));border-left:4px solid var(--acc)}
+  .packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .pack{border:1.5px solid;border-radius:16px;overflow:hidden;background:#141418;text-align:left}
+  .pk-top{padding:14px 16px}
+  .pk-top small{display:block;font-size:11px;font-weight:800;letter-spacing:1.5px}
+  .pk-top b{font-size:26px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .pack ul{padding:6px 16px 16px}
+  .pack li{list-style:none;font-size:14px;color:#D6D6DC;margin-top:8px}
+  .pack li::before{content:'✓ ';color:#2FD67B;font-weight:800}
+  @media (max-width:640px){.stats2{grid-template-columns:1fr 1fr}.who2{justify-content:center}.st{align-items:center}.pchips{justify-content:center}}
 </style>
 </head>
 <body>
@@ -165,27 +194,49 @@
         document.documentElement.style.setProperty('--acc', cu.accent);
         document.documentElement.style.setProperty('--glow', 'rgba(' + rgb + ',.2)');
       }
+      // Couleur secondaire (palette, 2 décembre 2026) : sert aux dégradés ; sans elle, la principale.
+      var acc2 = typeof cu.accent2 === 'string' && /^#[0-9a-fA-F]{6}$/.test(cu.accent2) ? cu.accent2 : null;
+      if (acc2) { var h2 = acc2.slice(1); document.documentElement.style.setProperty('--acc2', acc2); document.documentElement.style.setProperty('--glow2', 'rgba(' + [0, 2, 4].map(function (i) { return parseInt(h2.substr(i, 2), 16); }).join(',') + ',.22)'); }
       var banner = null, avatar = null, // style d'origine gardé : pas de bannière ni de photo de profil
          gallery = (cu.gallery || []).map(img).filter(Boolean).slice(0, 4);
-      var who = (banner || avatar) ? '<div class="who"><div class="av"' + (avatar ? ' style="background-image:url(' + avatar + ')"' : '') + '>' + (d.number ? '<div class="nb">' + esc(d.number) + '</div>' : '') + '</div></div>' : '';
-      // Chiffres du haut choisis par le pilote (onglet Personnaliser) : on cache ceux qu'il a retirés.
+      // Haut du site refait le 2 décembre 2026 (« revenir au site de base, le nom d'abord,
+      // la catégorie, le numéro à côté, un beau dégradé ») : plus de grand numéro seul en tête.
       var hiddenStats = Array.isArray(cu.hiddenStats) ? cu.hiddenStats : [];
       var stats = (d.highlights || []).filter(function (h) { return hiddenStats.indexOf(statKey(h.label)) < 0; });
-      var html = '<header' + (banner ? ' class="has-banner"' : '') + '>' + (banner ? '<div class="banner" style="background-image:url(' + banner + ')"></div>' : '') + who +
-        (d.number ? '<div class="numtag"><i>#</i>' + esc(d.number) + '</div>' : '') +
+      var ICON = {
+        sessions: '<svg viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg>',
+        podiums: '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4m8-4h3a3 3 0 0 1-3 4M12 13v4m-4 3h8l-1-3H9z"/></svg>',
+        abonnes: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>',
+        experience: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>'
+      };
+      var cat = d.discipline || '';
+      var idLine = [cat, (d.identity || '').split(' · ').filter(function (x) { return x && x !== cat; }).join(' · ')].filter(Boolean).join(' · ');
+      var html = '<header class="hero">' +
         '<div class="kick">PILOTE' + (d.season ? ' · SAISON ' + esc(d.season) : '') + '</div>' +
-        '<h1>' + esc(d.name) + '</h1>' + (d.identity ? '<div class="id">' + esc(d.identity) + '</div>' : '') +
-        (cu.tagline ? '<div class="tagline">' + esc(cu.tagline) + '</div>' : '') +
+        '<div class="who2"><h1>' + esc(d.name) + '</h1>' + (d.number ? '<div class="nb2"><i>#</i>' + esc(d.number) + '</div>' : '') + '</div>' +
+        (idLine ? '<div class="id">' + esc(idLine) + '</div>' : '') +
+        (cu.tagline ? '<div class="tagline">« ' + esc(cu.tagline) + ' »</div>' : '') +
         (d.goal ? '<div class="goal">Objectif : ' + esc(d.goal) + '</div>' : '') +
-        (stats.length ? '<div class="stats">' + stats.map(function (h) { return '<div><b>' + esc(h.value) + '</b><span>' + esc(h.label) + '</span></div>'; }).join('') + '</div>' : '') + '</header>';
+        (stats.length ? '<div class="stats2">' + stats.map(function (h) { var k = statKey(h.label); return '<div class="st"><span class="ic">' + (ICON[k] || '') + '</span><b>' + esc(h.value) + '</b><small>' + esc(h.label) + '</small></div>'; }).join('') + '</div>' : '') + '</header>';
 
-      if (show('pilot')) html += section('Le pilote', (d.pitch ? '<p>' + esc(d.pitch) + '</p>' : '') + (d.bio ? '<p style="margin-top:8px">' + esc(d.bio) + '</p>' : '') +
-        ((d.facts || []).length ? '<div class="facts">' + d.facts.map(function (f) { var fl = /^pays$/i.test(f.label) ? flagOf(d.paysCode) : ''; return '<div><span>' + esc(f.label) + '</span><b>' + (fl ? '<span class="fl">' + fl + '</span>' : '') + esc(f.value) + '</b></div>'; }).join('') + '</div>' : ''));
+      // Le pilote, juste sous le haut : ses caractéristiques en pastilles (pays, numéro, catégorie, âge).
+      var facts = d.facts || [];
+      function factOf(l) { for (var i = 0; i < facts.length; i++) if (facts[i].label === l) return facts[i].value; return null; }
+      var chips = [];
+      if (factOf('Pays')) chips.push((flagOf(d.paysCode) || '🌍') + ' ' + esc(factOf('Pays')));
+      if (d.number) chips.push('#' + esc(d.number));
+      if (cat) chips.push('🏎️ ' + esc(cat));
+      if (d.age || factOf('Âge')) chips.push('🎂 ' + esc(d.age || factOf('Âge')));
+      if (factOf('Championnat')) chips.push('🏁 ' + esc(factOf('Championnat')));
+      if (factOf('Écurie')) chips.push('🛠️ ' + esc(factOf('Écurie')));
+      var rest = facts.filter(function (f) { return ['Pays', 'Âge', 'Numéro', 'Discipline', 'Championnat', 'Écurie'].indexOf(f.label) < 0; });
+      if (show('pilot')) html += section('Le pilote', (chips.length ? '<div class="pchips">' + chips.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>' : '') +
+        (d.pitch ? '<p>' + esc(d.pitch) + '</p>' : '') + (d.bio ? '<p style="margin-top:8px">' + esc(d.bio) + '</p>' : '') +
+        (rest.length ? '<div class="facts">' + rest.map(function (f) { return '<div><span>' + esc(f.label) + '</span><b>' + esc(f.value) + '</b></div>'; }).join('') + '</div>' : ''));
+      function medal(t) { var x = String(t || '').toLowerCase(); return /champion|vainqueur|victoire|\b1(er|re)\b|premier/.test(x) ? '🏆' : /\b2(e|ème|nd)\b|deuxième|vice/.test(x) ? '🥈' : /\b3(e|ème)\b|troisième/.test(x) ? '🥉' : /pole/.test(x) ? '⏱️' : '🏁'; }
+      if (show('palmares')) html += section('Palmarès', (d.palmares || []).length ? '<div class="palma">' + d.palmares.map(function (p) { return '<div class="pl"><span class="md">' + medal(p.titre) + '</span><b>' + esc(p.titre) + '</b><em>' + esc(p.annee) + '</em></div>'; }).join('') + '</div>' : '');
+      if (show('mindset') && d.mindset) html += section('Ma mentalité', '<blockquote class="mind">' + esc(d.mindset) + '</blockquote>');
       if (show('ambitions')) html += section('Ambitions', (d.ambitions || []).length ? '<div class="cards">' + d.ambitions.map(function (a) { return '<div class="card"><small>' + esc(a.label).toUpperCase() + '</small><b>' + esc(a.value) + '</b></div>'; }).join('') + '</div>' : '');
-      if (gallery.length) html += section('En images', '<div class="gal">' + gallery.map(function (u) { return '<img src="' + esc(u) + '" alt="" loading="lazy" decoding="async">'; }).join('') + '</div>');
-      if (show('journey')) html += section('Parcours', (d.journey || []).map(function (j) { return '<div class="row"><span>' + esc(j.saison) + '</span><b>' + esc(j.titre) + (j.description ? '<br><small style="color:#8b8b95;font-weight:400">' + esc(j.description) + '</small>' : '') + '</b></div>'; }).join(''));
-      if (d.results && show('results')) html += section('Résultats', ((d.results.stats || []).length ? '<div class="stats" style="border:0;margin:0 0 10px;padding:0">' + d.results.stats.map(function (s) { return '<div><b>' + esc(s.value) + '</b><span>' + esc(s.label) + '</span></div>'; }).join('') + '</div>' : '') +
-        (d.results.rows || []).map(function (r) { return '<div class="row"><span>' + esc(r.date) + '</span><b>' + esc(r.circuit) + '</b><em>' + esc(r.result) + '</em></div>'; }).join(''));
       if (show('records')) html += section('Records', (d.records || []).map(function (r) { var fl = flagOf(r.paysCode); return '<div class="row"><b>' + (fl ? '<span class="fl">' + fl + '</span>' : '') + esc(r.circuit) + '</b><em>' + esc(r.chrono) + '</em></div>'; }).join(''));
       if (show('community') && d.community && d.community.total > 0) html += section('Communauté', '<p><b style="font-size:26px;color:#fff">' + Number(d.community.total).toLocaleString('fr-FR') + '</b> abonnés</p><div class="soc" style="margin-top:14px">' +
         (d.community.networks || []).filter(function (n) { return n.count > 0 || n.handle; }).map(function (n) {
@@ -194,9 +245,14 @@
           var url = h ? (NET_URL[k] ? NET_URL[k](encodeURIComponent(h)) : '') : '';
           return '<a class="net"' + (url ? ' href="' + esc(url) + '" target="_blank" rel="noopener"' : '') + '><span class="lg" style="background:' + (NET_BG[k] || '#2a2a30') + '">' + (BRAND[k] || '') + '</span><span class="l"><b>' + esc(n.label) + '</b>' + (h ? '<small>@' + esc(h) + '</small>' : '') + '</span>' + (n.count > 0 ? '<em>' + Number(n.count).toLocaleString('fr-FR') + '</em>' : '') + '</a>';
         }).join('') + '</div>');
+      if (gallery.length && show('gallery')) html += section('En images', '<div class="gal">' + gallery.map(function (u) { return '<img src="' + esc(u) + '" alt="" loading="lazy" decoding="async">'; }).join('') + '</div>');
+      if (show('journey')) html += section('Parcours', (d.journey || []).map(function (j) { return '<div class="row"><span>' + esc(j.saison) + '</span><b>' + esc(j.titre) + (j.description ? '<br><small style="color:#8b8b95;font-weight:400">' + esc(j.description) + '</small>' : '') + '</b></div>'; }).join(''));
+      if (d.results && show('results')) html += section('Résultats', ((d.results.stats || []).length ? '<div class="stats" style="border:0;margin:0 0 10px;padding:0">' + d.results.stats.map(function (s) { return '<div><b>' + esc(s.value) + '</b><span>' + esc(s.label) + '</span></div>'; }).join('') + '</div>' : '') +
+        (d.results.rows || []).map(function (r) { return '<div class="row"><span>' + esc(r.date) + '</span><b>' + esc(r.circuit) + '</b><em>' + esc(r.result) + '</em></div>'; }).join(''));
       if (show('calendar')) html += section('Prochaines courses', (d.calendar || []).map(function (c) { return '<div class="row"><span>' + esc(c.date) + '</span><b>' + esc(c.titre) + (c.circuit ? ' · ' + esc(c.circuit) : '') + '</b></div>'; }).join(''));
+      // Packs sponsor (2 décembre 2026) : seulement si le pilote les a activés dans l'app.
+      if ((d.packs || []).length) html += section('Packs partenaires', '<div class="packs">' + d.packs.map(function (p) { var c = /^#[0-9a-fA-F]{6}$/.test(p.color || '') ? p.color : '#C6FF00'; return '<div class="pack" style="border-color:' + c + '"><div class="pk-top" style="background:' + c + '22"><small style="color:' + c + '">' + esc(p.name).toUpperCase() + '</small><b>' + esc(p.price) + '</b></div><ul>' + (p.perks || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>' + (d.email ? '<p style="margin-top:14px;text-align:center"><a class="cta" href="mailto:' + esc(d.email) + '?subject=' + encodeURIComponent('Partenariat') + '">Je suis intéressé</a></p>' : ''));
       if (show('partners')) html += section('Ils me soutiennent', (d.partners || []).length ? '<div class="chips">' + d.partners.map(function (p) { return '<div class="chip">' + esc(p.nom) + '</div>'; }).join('') + '</div>' : '');
-      if (show('tiers')) html += section('Devenir partenaire', (d.tiers || []).length ? '<div class="cards">' + d.tiers.map(function (t, i) { return '<div class="card' + (i === d.tiers.length - 1 ? ' top' : '') + '"><small>' + esc(t.name).toUpperCase() + '</small>' + (t.perks || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</div>'; }).join('') + '</div>' : '');
       if (show('contact')) html += section('Contact', (d.contact || []).map(function (c) { return '<div class="row"><span>' + esc(c.label) + '</span><b>' + esc(c.value) + '</b></div>'; }).join(''));
       html += '<footer><b>NEXTLAP</b><span>Page créée avec NextLap</span></footer>';
       app.innerHTML = html;
