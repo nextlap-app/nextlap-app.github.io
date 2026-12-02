@@ -66,7 +66,7 @@
   .av .nb{position:absolute;right:-8px;bottom:-2px;min-width:34px;padding:2px 7px;background:var(--acc);color:#0B0B0F;font-weight:900;font-style:italic;font-size:15px;text-align:center;border:3px solid #0B0B0F;border-radius:9px;transform:skewX(-8deg)}
   .tagline{margin-top:12px;font-size:17px;color:#fff;font-style:italic}
   .gal{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .gal div{aspect-ratio:4/3;border-radius:12px;background:#1C1C22 center/cover no-repeat}
+  .gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#1C1C22}
   @media (max-width:520px){.spot{flex-wrap:wrap}.spot b{min-width:60%}}
   @media (max-width:520px){h1{font-size:36px}.num{font-size:110px}}
   /* Téléphone : tout centré (2 décembre 2026, « pas centré pour iPhone »). */
@@ -129,7 +129,14 @@
       // Personnalisation du pilote (onglet « Personnaliser » de l'app) : seules les images
       // envoyées par l'app (data:image/...) sont acceptées.
       var cu = d.custom || {};
-      function img(u) { return typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u) ? u : null; }
+      // Photos acceptées : celles de l'espace fichiers du projet (2 décembre 2026) ou, pour les
+      // anciennes pages, une image intégrée. Jamais une adresse venue d'ailleurs.
+      var PHOTO_BASE = URL_BASE + '/storage/v1/object/public/site-photos/';
+      function img(u) {
+        if (typeof u !== 'string') return null;
+        if (u.indexOf(PHOTO_BASE) === 0 && /^[A-Za-z0-9._\/-]+$/.test(u.slice(PHOTO_BASE.length))) return u;
+        return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u) ? u : null;
+      }
       var hidden = Array.isArray(cu.hidden) ? cu.hidden : [];
       function show(k) { return hidden.indexOf(k) < 0; }
       if (typeof cu.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(cu.accent)) {
@@ -151,7 +158,7 @@
       html += section('Le pilote', (d.pitch ? '<p>' + esc(d.pitch) + '</p>' : '') + (d.bio ? '<p style="margin-top:8px">' + esc(d.bio) + '</p>' : '') +
         ((d.facts || []).length ? '<div class="facts">' + d.facts.map(function (f) { var fl = /^pays$/i.test(f.label) ? flagOf(d.paysCode) : ''; return '<div><span>' + esc(f.label) + '</span><b>' + (fl ? '<span class="fl">' + fl + '</span>' : '') + esc(f.value) + '</b></div>'; }).join('') + '</div>' : ''));
       html += section('Ambitions', (d.ambitions || []).length ? '<div class="cards">' + d.ambitions.map(function (a) { return '<div class="card"><small>' + esc(a.label).toUpperCase() + '</small><b>' + esc(a.value) + '</b></div>'; }).join('') + '</div>' : '');
-      if (gallery.length) html += section('En images', '<div class="gal">' + gallery.map(function (u) { return '<div style="background-image:url(' + u + ')"></div>'; }).join('') + '</div>');
+      if (gallery.length) html += section('En images', '<div class="gal">' + gallery.map(function (u) { return '<img src="' + esc(u) + '" alt="" loading="lazy" decoding="async">'; }).join('') + '</div>');
       if (show('journey')) html += section('Parcours', (d.journey || []).map(function (j) { return '<div class="row"><span>' + esc(j.saison) + '</span><b>' + esc(j.titre) + (j.description ? '<br><small style="color:#8b8b95;font-weight:400">' + esc(j.description) + '</small>' : '') + '</b></div>'; }).join(''));
       if (d.results && show('results')) html += section('Résultats', ((d.results.stats || []).length ? '<div class="stats" style="border:0;margin:0 0 10px;padding:0">' + d.results.stats.map(function (s) { return '<div><b>' + esc(s.value) + '</b><span>' + esc(s.label) + '</span></div>'; }).join('') + '</div>' : '') +
         (d.results.rows || []).map(function (r) { return '<div class="row"><span>' + esc(r.date) + '</span><b>' + esc(r.circuit) + '</b><em>' + esc(r.result) + '</em></div>'; }).join(''));
