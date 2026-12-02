@@ -11,29 +11,30 @@
 <title>Pilote · NextLap</title>
 <meta name="robots" content="noindex">
 <style>
+  :root{--acc:#C6FF00}
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#0B0B0F;color:#fff;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
   .wrap{max-width:760px;margin:0 auto;padding:0 22px 60px}
   header{position:relative;padding:54px 0 34px;overflow:hidden}
-  header::before{content:'';position:absolute;right:-180px;top:-220px;width:560px;height:560px;background:radial-gradient(circle,rgba(198,255,0,.2),transparent 62%)}
+  header::before{content:'';position:absolute;right:-180px;top:-220px;width:560px;height:560px;background:radial-gradient(circle,var(--glow,rgba(198,255,0,.2)),transparent 62%)}
   .num{position:absolute;right:0;top:20px;font-size:150px;font-weight:900;font-style:italic;color:rgba(255,255,255,.06);line-height:1}
-  .kick{color:#C6FF00;font-size:11px;font-weight:700;letter-spacing:3px}
+  .kick{color:var(--acc);font-size:11px;font-weight:700;letter-spacing:3px}
   h1{font-size:46px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-1.5px;line-height:1;margin-top:10px;position:relative}
   .id{color:#A3A3AD;margin-top:8px;font-size:16px}
-  .goal{display:inline-block;margin-top:16px;background:#C6FF00;color:#0B0B0F;font-weight:800;font-size:13px;padding:7px 14px;transform:skewX(-10deg)}
+  .goal{display:inline-block;margin-top:16px;background:var(--acc);color:#0B0B0F;font-weight:800;font-size:13px;padding:7px 14px;transform:skewX(-10deg)}
   .stats{display:flex;flex-wrap:wrap;gap:30px;margin-top:28px;padding-top:22px;border-top:1px solid rgba(255,255,255,.12)}
   .stats b{display:block;font-size:28px;font-family:ui-monospace,Menlo,Consolas,monospace}
   .stats span{font-size:10px;letter-spacing:1.6px;color:#A3A3AD}
   section{padding:30px 0 0}
   h2{font-size:17px;font-weight:900;font-style:italic;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:14px}
-  h2::before{content:'';width:11px;height:11px;background:#C6FF00;transform:skewX(-24deg)}
+  h2::before{content:'';width:11px;height:11px;background:var(--acc);transform:skewX(-24deg)}
   p{color:#D6D6DC}
   .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:14px}
   .facts span{display:block;font-size:10px;letter-spacing:1.4px;color:#8b8b95;text-transform:uppercase}
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
   .card{background:#1C1C22;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:16px}
   .card small{font-size:10px;letter-spacing:1.6px;color:#8b8b95;display:block;margin-bottom:4px}
-  .card.top{border-color:#C6FF00}
+  .card.top{border-color:var(--acc)}
   .card li{list-style:none;font-size:14px;color:#D6D6DC;margin-top:4px}
   .card li::before{content:'✓ ';color:#2FD67B;font-weight:800}
   .row{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px}
@@ -51,7 +52,17 @@
   .spot .ask{color:#8b8b95;font-size:13px}
   .tag{font-size:11px;font-weight:700;letter-spacing:1px;padding:4px 9px;border-radius:6px;border:1px solid #2FD67B;color:#2FD67B}
   .tag.off{border-color:rgba(255,255,255,.15);color:#77777f}
-  .cta{display:inline-block;background:#C6FF00;color:#0B0B0F;font-weight:800;font-size:13px;padding:8px 14px;border-radius:8px;text-decoration:none;white-space:nowrap}
+  .cta{display:inline-block;background:var(--acc);color:#0B0B0F;font-weight:800;font-size:13px;padding:8px 14px;border-radius:8px;text-decoration:none;white-space:nowrap}
+  .banner{margin:0 -22px;height:190px;background:#1C1C22 center/cover no-repeat}
+  header.has-banner{padding-top:0}
+  .who{display:flex;align-items:flex-end;gap:16px;position:relative}
+  header.has-banner .who{margin-top:-46px}
+  header:not(.has-banner) .who{margin-bottom:14px}
+  .av{position:relative;flex:none;width:96px;height:96px;border-radius:50%;border:4px solid #0B0B0F;background:#1C1C22 center/cover no-repeat}
+  .av .nb{position:absolute;right:-8px;bottom:-2px;min-width:34px;padding:2px 7px;background:var(--acc);color:#0B0B0F;font-weight:900;font-style:italic;font-size:15px;text-align:center;border:3px solid #0B0B0F;border-radius:9px;transform:skewX(-8deg)}
+  .tagline{margin-top:12px;font-size:17px;color:#fff;font-style:italic}
+  .gal{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .gal div{aspect-ratio:4/3;border-radius:12px;background:#1C1C22 center/cover no-repeat}
   @media (max-width:520px){.spot{flex-wrap:wrap}.spot b{min-width:60%}}
   @media (max-width:520px){h1{font-size:36px}.num{font-size:110px}}
 </style>
@@ -96,35 +107,40 @@
       document.title = d.name + ' · NextLap';
       // Une visite de plus (le compteur ne compte que les pages publiées).
       fetch(URL_BASE + '/rest/v1/rpc/count_page_view', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ page_slug: slug }) }).catch(function () {});
-      var html = '<header>' + (d.number ? '<div class="num">' + esc(d.number) + '</div>' : '') +
+      // Personnalisation du pilote (onglet « Personnaliser » de l'app) : seules les images
+      // envoyées par l'app (data:image/...) sont acceptées.
+      var cu = d.custom || {};
+      function img(u) { return typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u) ? u : null; }
+      var hidden = Array.isArray(cu.hidden) ? cu.hidden : [];
+      function show(k) { return hidden.indexOf(k) < 0; }
+      if (typeof cu.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(cu.accent)) {
+        var h = cu.accent.slice(1), rgb = [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }).join(',');
+        document.documentElement.style.setProperty('--acc', cu.accent);
+        document.documentElement.style.setProperty('--glow', 'rgba(' + rgb + ',.2)');
+      }
+      var banner = img(cu.banner), avatar = img(cu.avatar), gallery = (cu.gallery || []).map(img).filter(Boolean).slice(0, 4);
+      var who = (banner || avatar) ? '<div class="who"><div class="av"' + (avatar ? ' style="background-image:url(' + avatar + ')"' : '') + '>' + (d.number ? '<div class="nb">' + esc(d.number) + '</div>' : '') + '</div></div>' : '';
+      var html = '<header' + (banner ? ' class="has-banner"' : '') + '>' + (banner ? '<div class="banner" style="background-image:url(' + banner + ')"></div>' : '') + who +
+        (d.number && !who ? '<div class="num">' + esc(d.number) + '</div>' : '') +
         '<div class="kick">PILOTE' + (d.season ? ' · SAISON ' + esc(d.season) : '') + '</div>' +
         '<h1>' + esc(d.name) + '</h1>' + (d.identity ? '<div class="id">' + esc(d.identity) + '</div>' : '') +
+        (cu.tagline ? '<div class="tagline">' + esc(cu.tagline) + '</div>' : '') +
         (d.goal ? '<div class="goal">Objectif : ' + esc(d.goal) + '</div>' : '') +
         ((d.highlights || []).length ? '<div class="stats">' + d.highlights.map(function (h) { return '<div><b>' + esc(h.value) + '</b><span>' + esc(h.label) + '</span></div>'; }).join('') + '</div>' : '') + '</header>';
 
       html += section('Le pilote', (d.pitch ? '<p>' + esc(d.pitch) + '</p>' : '') + (d.bio ? '<p style="margin-top:8px">' + esc(d.bio) + '</p>' : '') +
         ((d.facts || []).length ? '<div class="facts">' + d.facts.map(function (f) { return '<div><span>' + esc(f.label) + '</span><b>' + esc(f.value) + '</b></div>'; }).join('') + '</div>' : ''));
       html += section('Ambitions', (d.ambitions || []).length ? '<div class="cards">' + d.ambitions.map(function (a) { return '<div class="card"><small>' + esc(a.label).toUpperCase() + '</small><b>' + esc(a.value) + '</b></div>'; }).join('') + '</div>' : '');
-      html += section('Parcours', (d.journey || []).map(function (j) { return '<div class="row"><span>' + esc(j.saison) + '</span><b>' + esc(j.titre) + (j.description ? '<br><small style="color:#8b8b95;font-weight:400">' + esc(j.description) + '</small>' : '') + '</b></div>'; }).join(''));
-      if (d.results) html += section('Résultats', ((d.results.stats || []).length ? '<div class="stats" style="border:0;margin:0 0 10px;padding:0">' + d.results.stats.map(function (s) { return '<div><b>' + esc(s.value) + '</b><span>' + esc(s.label) + '</span></div>'; }).join('') + '</div>' : '') +
+      if (gallery.length) html += section('En images', '<div class="gal">' + gallery.map(function (u) { return '<div style="background-image:url(' + u + ')"></div>'; }).join('') + '</div>');
+      if (show('journey')) html += section('Parcours', (d.journey || []).map(function (j) { return '<div class="row"><span>' + esc(j.saison) + '</span><b>' + esc(j.titre) + (j.description ? '<br><small style="color:#8b8b95;font-weight:400">' + esc(j.description) + '</small>' : '') + '</b></div>'; }).join(''));
+      if (d.results && show('results')) html += section('Résultats', ((d.results.stats || []).length ? '<div class="stats" style="border:0;margin:0 0 10px;padding:0">' + d.results.stats.map(function (s) { return '<div><b>' + esc(s.value) + '</b><span>' + esc(s.label) + '</span></div>'; }).join('') + '</div>' : '') +
         (d.results.rows || []).map(function (r) { return '<div class="row"><span>' + esc(r.date) + '</span><b>' + esc(r.circuit) + '</b><em>' + esc(r.result) + '</em></div>'; }).join(''));
-      html += section('Records', (d.records || []).map(function (r) { return '<div class="row"><b>' + esc(r.circuit) + '</b><em>' + esc(r.chrono) + '</em></div>'; }).join(''));
-      if (d.community && d.community.total > 0) html += section('Communauté', '<p><b style="font-size:26px;color:#fff">' + Number(d.community.total).toLocaleString('fr-FR') + '</b> abonnés</p>' +
+      if (show('records')) html += section('Records', (d.records || []).map(function (r) { return '<div class="row"><b>' + esc(r.circuit) + '</b><em>' + esc(r.chrono) + '</em></div>'; }).join(''));
+      if (show('community') && d.community && d.community.total > 0) html += section('Communauté', '<p><b style="font-size:26px;color:#fff">' + Number(d.community.total).toLocaleString('fr-FR') + '</b> abonnés</p>' +
         (d.community.networks || []).filter(function (n) { return n.count > 0; }).map(function (n) { return '<div class="row"><b>' + esc(n.label) + (n.handle ? ' <small style="color:#8b8b95;font-weight:400">@' + esc(String(n.handle).replace(/^@/, '')) + '</small>' : '') + '</b><em>' + Number(n.count).toLocaleString('fr-FR') + '</em></div>'; }).join(''));
-      html += section('Prochaines courses', (d.calendar || []).map(function (c) { return '<div class="row"><span>' + esc(c.date) + '</span><b>' + esc(c.titre) + (c.circuit ? ' · ' + esc(c.circuit) : '') + '</b></div>'; }).join(''));
-      html += section('Ils me soutiennent', (d.partners || []).length ? '<div class="chips">' + d.partners.map(function (p) { return '<div class="chip">' + esc(p.nom) + '</div>'; }).join('') + '</div>' : '');
-      html += section('Devenir partenaire', (d.tiers || []).length ? '<div class="cards">' + d.tiers.map(function (t, i) { return '<div class="card' + (i === d.tiers.length - 1 ? ' top' : '') + '"><small>' + esc(t.name).toUpperCase() + '</small>' + (t.perks || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</div>'; }).join('') + '</div>' : '');
-      // Emplacements à vendre (16 novembre 2026) : libres en premier, bouton e-mail si le pilote affiche ses coordonnées.
-      var spots = (d.spots || []).slice().sort(function (a, b) { return (b.libre ? 1 : 0) - (a.libre ? 1 : 0); });
-      html += section('Emplacements sponsors', spots.map(function (s) {
-        var price = s.libre ? (s.prix ? '<em>' + Number(s.prix).toLocaleString('fr-FR') + ' € / saison</em>' : '<span class="ask">Prix sur demande</span>') : '';
-        var subject = ['Emplacement', s.zone, '–', d.name].join(' ');
-        var nl = String.fromCharCode(10);
-        var body = ['Bonjour ', d.name, ',', nl, nl, 'L’emplacement « ', s.zone, ' » nous intéresse pour la saison', d.season ? ' ' + String(d.season) : '', '.', nl, nl].join('');
-        var href = 'mailto:' + encodeURIComponent(d.email).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-        var mail = s.libre && d.email ? '<a class="cta" href="' + esc(href) + '">Je suis intéressé</a>' : '';
-        return '<div class="spot"><b>' + esc(s.zone) + '</b>' + price + '<span class="tag' + (s.libre ? '' : ' off') + '">' + (s.libre ? 'LIBRE' : 'PRIS') + '</span>' + mail + '</div>';
-      }).join(''));
+      if (show('calendar')) html += section('Prochaines courses', (d.calendar || []).map(function (c) { return '<div class="row"><span>' + esc(c.date) + '</span><b>' + esc(c.titre) + (c.circuit ? ' · ' + esc(c.circuit) : '') + '</b></div>'; }).join(''));
+      if (show('partners')) html += section('Ils me soutiennent', (d.partners || []).length ? '<div class="chips">' + d.partners.map(function (p) { return '<div class="chip">' + esc(p.nom) + '</div>'; }).join('') + '</div>' : '');
+      if (show('tiers')) html += section('Devenir partenaire', (d.tiers || []).length ? '<div class="cards">' + d.tiers.map(function (t, i) { return '<div class="card' + (i === d.tiers.length - 1 ? ' top' : '') + '"><small>' + esc(t.name).toUpperCase() + '</small>' + (t.perks || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</div>'; }).join('') + '</div>' : '');
       html += section('Contact', (d.contact || []).map(function (c) { return '<div class="row"><span>' + esc(c.label) + '</span><b>' + esc(c.value) + '</b></div>'; }).join(''));
       html += '<footer><b>NEXTLAP</b><span>Page créée avec NextLap</span></footer>';
       app.innerHTML = html;
