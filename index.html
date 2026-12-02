@@ -68,6 +68,18 @@
   .gal div{aspect-ratio:4/3;border-radius:12px;background:#1C1C22 center/cover no-repeat}
   @media (max-width:520px){.spot{flex-wrap:wrap}.spot b{min-width:60%}}
   @media (max-width:520px){h1{font-size:36px}.num{font-size:110px}}
+  /* Téléphone : tout centré (2 décembre 2026, « pas centré pour iPhone »). */
+  @media (max-width:640px){
+    header,section{text-align:center}
+    .num{left:0;right:0;top:30px;text-align:center}
+    header::before{right:50%;margin-right:-280px}
+    .stats{justify-content:center}
+    h2{justify-content:center}
+    .facts{grid-template-columns:1fr 1fr}
+    .card,.chips{text-align:center;justify-content:center}
+    .row{text-align:left}
+    footer{justify-content:center;gap:12px;flex-wrap:wrap;text-align:center}
+  }
 </style>
 </head>
 <body>
@@ -127,9 +139,9 @@
          gallery = (cu.gallery || []).map(img).filter(Boolean).slice(0, 4);
       var who = (banner || avatar) ? '<div class="who"><div class="av"' + (avatar ? ' style="background-image:url(' + avatar + ')"' : '') + '>' + (d.number ? '<div class="nb">' + esc(d.number) + '</div>' : '') + '</div></div>' : '';
       var html = '<header' + (banner ? ' class="has-banner"' : '') + '>' + (banner ? '<div class="banner" style="background-image:url(' + banner + ')"></div>' : '') + who +
-        (d.number && !who ? '<div class="num">' + esc(d.number) + '</div>' : '') +
+        (d.number ? '<div class="num">' + esc(d.number) + '</div>' : '') +
         '<div class="kick">PILOTE' + (d.season ? ' · SAISON ' + esc(d.season) : '') + '</div>' +
-        '<h1>' + (d.number ? '<span class="nb"><i>#</i>' + esc(d.number) + '</span>' : '') + esc(d.name) + '</h1>' + (d.identity ? '<div class="id">' + esc(d.identity) + '</div>' : '') +
+        '<h1>' + esc(d.name) + '</h1>' + (d.identity ? '<div class="id">' + esc(d.identity) + '</div>' : '') +
         (cu.tagline ? '<div class="tagline">' + esc(cu.tagline) + '</div>' : '') +
         (d.goal ? '<div class="goal">Objectif : ' + esc(d.goal) + '</div>' : '') +
         ((d.highlights || []).length ? '<div class="stats">' + d.highlights.map(function (h) { return '<div><b>' + esc(h.value) + '</b><span>' + esc(h.label) + '</span></div>'; }).join('') + '</div>' : '') + '</header>';
