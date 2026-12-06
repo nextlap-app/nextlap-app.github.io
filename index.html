@@ -46,6 +46,7 @@
   .chip{background:#1C1C22;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:9px 13px;font-size:14px;font-weight:600}
   footer{margin-top:44px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);color:#77777f;font-size:12px;display:flex;justify-content:space-between}
   footer b{color:#fff;font-style:italic;letter-spacing:1px}
+  footer .report{color:#77777f;text-decoration:underline}
   .empty{padding:120px 0;text-align:center;color:#A3A3AD}
   .spot{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.08)}
   .spot b{flex:1;font-size:16px}
@@ -234,7 +235,7 @@
         (d.pitch ? '<p>' + esc(d.pitch) + '</p>' : '') + (d.bio ? '<p style="margin-top:8px">' + esc(d.bio) + '</p>' : '') +
         (rest.length ? '<div class="facts">' + rest.map(function (f) { return '<div><span>' + esc(f.label) + '</span><b>' + esc(f.value) + '</b></div>'; }).join('') + '</div>' : ''));
       function medal(t) { var x = String(t || '').toLowerCase(); return /champion|vainqueur|victoire|\b1(er|re)\b|premier/.test(x) ? '🏆' : /\b2(e|ème|nd)\b|deuxième|vice/.test(x) ? '🥈' : /\b3(e|ème)\b|troisième/.test(x) ? '🥉' : /pole/.test(x) ? '⏱️' : '🏁'; }
-      if (show('palmares')) html += section('Palmarès', (d.palmares || []).length ? '<div class="palma">' + d.palmares.map(function (p) { return '<div class="pl"><span class="md">' + medal(p.titre) + '</span><b>' + esc(p.titre) + '</b><em>' + esc(p.annee) + '</em></div>'; }).join('') + '</div>' : '');
+      if (show('palmares')) html += section('Palmarès', (d.palmares || []).length ? '<div class="palma">' + d.palmares.map(function (p) { return '<div class="pl"><span class="md">' + (p.icon || medal(p.titre)) + '</span><b>' + esc(p.titre) + '</b><em>' + esc(p.annee) + '</em></div>'; }).join('') + '</div>' : '');
       if (show('mindset') && d.mindset) html += section('Ma mentalité', '<blockquote class="mind">' + esc(d.mindset) + '</blockquote>');
       if (show('ambitions')) html += section('Ambitions', (d.ambitions || []).length ? '<div class="cards">' + d.ambitions.map(function (a) { return '<div class="card"><small>' + esc(a.label).toUpperCase() + '</small><b>' + esc(a.value) + '</b></div>'; }).join('') + '</div>' : '');
       if (show('records')) html += section('Records', (d.records || []).map(function (r) { var fl = flagOf(r.paysCode); return '<div class="row"><b>' + (fl ? '<span class="fl">' + fl + '</span>' : '') + esc(r.circuit) + '</b><em>' + esc(r.chrono) + '</em></div>'; }).join(''));
@@ -254,7 +255,10 @@
       if ((d.packs || []).length) html += section('Packs partenaires', '<div class="packs">' + d.packs.map(function (p) { var c = /^#[0-9a-fA-F]{6}$/.test(p.color || '') ? p.color : '#C6FF00'; return '<div class="pack" style="border-color:' + c + '"><div class="pk-top" style="background:' + c + '22"><small style="color:' + c + '">' + esc(p.name).toUpperCase() + '</small><b>' + esc(p.price) + '</b></div><ul>' + (p.perks || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>' + (d.email ? '<p style="margin-top:14px;text-align:center"><a class="cta" href="mailto:' + esc(d.email) + '?subject=' + encodeURIComponent('Partenariat') + '">Je suis intéressé</a></p>' : ''));
       if (show('partners')) html += section('Ils me soutiennent', (d.partners || []).length ? '<div class="chips">' + d.partners.map(function (p) { return '<div class="chip">' + esc(p.nom) + '</div>'; }).join('') + '</div>' : '');
       if (show('contact')) html += section('Contact', (d.contact || []).map(function (c) { return '<div class="row"><span>' + esc(c.label) + '</span><b>' + esc(c.value) + '</b></div>'; }).join(''));
-      html += '<footer><b>NEXTLAP</b><span>Page créée avec NextLap</span></footer>';
+      // Signalement (exigence Apple pour les contenus publiés, 7 décembre 2026) : e-mail pré-rempli
+      // avec l'adresse de la page ; examiné sous 24 h, page mise hors ligne si contenu interdit.
+      var report = 'mailto:nextlap.contact@gmail.com?subject=' + encodeURIComponent('Signalement page pilote : ' + slug) + '&body=' + encodeURIComponent('Page : ' + location.href + '\n\nCe qui pose problème :\n');
+      html += '<footer><b>NEXTLAP</b><span>Page créée avec NextLap</span><a class="report" href="' + report + '">Signaler cette page</a></footer>';
       app.innerHTML = html;
     })
     .catch(function () { fail('La page n’a pas pu être chargée.'); });
