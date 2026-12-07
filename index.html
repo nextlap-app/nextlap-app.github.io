@@ -111,6 +111,8 @@
   .probadge{display:inline-block;font-size:12px;font-weight:900;font-style:italic;letter-spacing:1.5px;padding:3px 9px;border-radius:6px;background:#C6FF00;color:#0B0B0F;margin-left:8px;vertical-align:middle}
   .madewith{display:block;margin:28px 0 0;padding:14px 16px;border-radius:14px;background:#C6FF00;color:#0B0B0F;text-align:center;text-decoration:none;font-weight:800}
   .madewith b{font-style:italic;letter-spacing:.5px}
+  /* Logos NextLap en filigrane (7 décembre 2026, Gratuit et Pro) : très transparents, jamais touchables. */
+  .nlmark{position:fixed;inset:-50%;pointer-events:none;z-index:40;opacity:.045;transform:rotate(-18deg);background-repeat:repeat;background-size:340px 160px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='160'%3E%3Ctext x='20' y='60' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-style='italic' font-size='26' fill='%23ffffff'%3ENEXTLAP%3C/text%3E%3Ctext x='180' y='135' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-style='italic' font-size='26' fill='%23ffffff'%3ENEXTLAP%3C/text%3E%3C/svg%3E")}
   .nb2{font-size:40px;line-height:1;font-weight:900;font-style:italic;letter-spacing:-1px;padding:6px 14px 8px;border-radius:12px;color:#0B0B0F;background:linear-gradient(135deg,var(--acc),var(--acc2));transform:skewX(-10deg);box-shadow:0 8px 30px var(--glow,rgba(198,255,0,.25))}
   .nb2 i{font-style:normal;font-size:.55em;opacity:.7;margin-right:2px;vertical-align:.45em}
   .stats2{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px}
@@ -274,7 +276,9 @@
       if (show('contact')) html += section('Contact', (d.contact || []).map(function (c) { return '<div class="row"><span>' + esc(c.label) + '</span><b>' + esc(c.value) + '</b></div>'; }).join(''));
       // Signalement (règle Apple 1.2, 7 décembre 2026) : formulaire envoyé à la modération
       // (fonction report_page), traité sous 24 h ; e-mail en secours.
-      if (d.tier === 'free' || d.tier === 'standard') html += '<div class="madewith"><b>FAIT AVEC NEXTLAP</b> · l’app des pilotes</div>';
+      // Standard : bandeau « NEXTLAP STANDARD » ; Gratuit et Pro : logos NextLap en filigrane (7 décembre 2026).
+      if (d.tier === 'standard') html += '<div class="madewith"><b>NEXTLAP STANDARD</b> · l’app des pilotes</div>';
+      if (d.tier === 'free' || d.tier === 'pro') html += '<div class="nlmark" aria-hidden="true"></div>';
       html += '<footer><b>NEXTLAP</b><span>' + (d.tier === 'pro' ? 'Pilote NextLap Pro' : 'Page créée avec NextLap') + '</span><button class="report" id="report">Signaler cette page</button></footer>';
       app.innerHTML = html;
       var rb = document.getElementById('report');
