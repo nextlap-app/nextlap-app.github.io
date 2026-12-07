@@ -108,6 +108,9 @@
   header.hero::before{display:none}
   .who2{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}
   .who2 h1{margin:0}
+  .probadge{display:inline-block;font-size:12px;font-weight:900;font-style:italic;letter-spacing:1.5px;padding:3px 9px;border-radius:6px;background:#C6FF00;color:#0B0B0F;margin-left:8px;vertical-align:middle}
+  .madewith{display:block;margin:28px 0 0;padding:14px 16px;border-radius:14px;background:#C6FF00;color:#0B0B0F;text-align:center;text-decoration:none;font-weight:800}
+  .madewith b{font-style:italic;letter-spacing:.5px}
   .nb2{font-size:40px;line-height:1;font-weight:900;font-style:italic;letter-spacing:-1px;padding:6px 14px 8px;border-radius:12px;color:#0B0B0F;background:linear-gradient(135deg,var(--acc),var(--acc2));transform:skewX(-10deg);box-shadow:0 8px 30px var(--glow,rgba(198,255,0,.25))}
   .nb2 i{font-style:normal;font-size:.55em;opacity:.7;margin-right:2px;vertical-align:.45em}
   .stats2{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px}
@@ -185,8 +188,11 @@
       var d = rows && rows[0] && rows[0].data;
       if (!d || !d.name) return fail('Cette page n’est pas en ligne.');
       document.title = d.name + ' · NextLap';
+      // Lien personnel d'un sponsor (?v=<jeton>, 7 décembre 2026) : le pilote voit qui a ouvert son site.
+      var visitToken = (new URLSearchParams(location.search).get('v') || '').replace(/[^a-z0-9]/g, '').slice(0, 40);
+      var visitBody = visitToken ? { page_slug: slug, link_token: visitToken } : { page_slug: slug };
       // Une visite de plus (le compteur ne compte que les pages publiées).
-      fetch(URL_BASE + '/rest/v1/rpc/count_page_view', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ page_slug: slug }) }).catch(function () {});
+      fetch(URL_BASE + '/rest/v1/rpc/count_page_view', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(visitBody) }).catch(function () {});
       // Personnalisation du pilote (onglet « Personnaliser » de l'app) : seules les images
       // envoyées par l'app (data:image/...) sont acceptées.
       var cu = d.custom || {};
@@ -223,7 +229,8 @@
       var cat = d.discipline || '';
       var idLine = [cat, (d.identity || '').split(' · ').filter(function (x) { return x && x !== cat; }).join(' · ')].filter(Boolean).join(' · ');
       var html = '<header class="hero">' +
-        '<div class="kick">PILOTE' + (d.season ? ' · SAISON ' + esc(d.season) : '') + '</div>' +
+        // Offre du pilote (7 décembre 2026) : badge PRO en Pro ; bandeau NextLap en Gratuit / Standard.
+        '<div class="kick">PILOTE' + (d.season ? ' · SAISON ' + esc(d.season) : '') + (d.tier === 'pro' ? '<span class="probadge">PRO</span>' : '') + '</div>' +
         '<div class="who2"><h1>' + esc(d.name) + '</h1>' + (d.number ? '<div class="nb2"><i>#</i>' + esc(d.number) + '</div>' : '') + '</div>' +
         (idLine ? '<div class="id">' + esc(idLine) + '</div>' : '') +
         (cu.tagline ? '<div class="tagline">« ' + esc(cu.tagline) + ' »</div>' : '') +
@@ -267,7 +274,8 @@
       if (show('contact')) html += section('Contact', (d.contact || []).map(function (c) { return '<div class="row"><span>' + esc(c.label) + '</span><b>' + esc(c.value) + '</b></div>'; }).join(''));
       // Signalement (règle Apple 1.2, 7 décembre 2026) : formulaire envoyé à la modération
       // (fonction report_page), traité sous 24 h ; e-mail en secours.
-      html += '<footer><b>NEXTLAP</b><span>Page créée avec NextLap</span><button class="report" id="report">Signaler cette page</button></footer>';
+      if (d.tier === 'free' || d.tier === 'standard') html += '<div class="madewith"><b>FAIT AVEC NEXTLAP</b> · l’app des pilotes</div>';
+      html += '<footer><b>NEXTLAP</b><span>' + (d.tier === 'pro' ? 'Pilote NextLap Pro' : 'Page créée avec NextLap') + '</span><button class="report" id="report">Signaler cette page</button></footer>';
       app.innerHTML = html;
       var rb = document.getElementById('report');
       if (rb) rb.onclick = function () { openReport(slug); };
