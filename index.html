@@ -278,7 +278,7 @@
       // (fonction report_page), traité sous 24 h ; e-mail en secours.
       // Standard : bandeau « NEXTLAP STANDARD » ; Gratuit et Pro : logos NextLap en filigrane (7 décembre 2026).
       if (d.tier === 'standard') html += '<div class="madewith"><b>NEXTLAP STANDARD</b> · l’app des pilotes</div>';
-      if (d.tier === 'free' || d.tier === 'pro') html += '<div class="nlmark" aria-hidden="true"></div>';
+      if (d.tier === 'free') html += '<div class="nlmark" aria-hidden="true"></div>';
       html += '<footer><b>NEXTLAP</b><span>' + (d.tier === 'pro' ? 'Pilote NextLap Pro' : 'Page créée avec NextLap') + '</span><button class="report" id="report">Signaler cette page</button></footer>';
       app.innerHTML = html;
       var rb = document.getElementById('report');
