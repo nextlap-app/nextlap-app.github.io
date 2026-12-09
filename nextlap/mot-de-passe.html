@@ -82,6 +82,8 @@
         show('Lien incomplet', 'Ouvre le lien de l’e‑mail', 'Cette page s’ouvre depuis le bouton de l’e‑mail « Mot de passe oublié ». Dans l’app, appuie sur « Mot de passe oublié ? » pour le recevoir.', true);
         return;
       }
+      // Le lien de l'e-mail prouve l'adresse : elle est notée vérifiée (9 décembre 2026).
+      sb.rpc('mark_email_verified').then(function () {}, function () {});
       $('form').classList.remove('hidden');
     });
     $('form').addEventListener('submit', function (e) {

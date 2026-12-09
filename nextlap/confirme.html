@@ -61,6 +61,21 @@
       document.getElementById('text').textContent = 'Ouvre NextLap et touche « Renvoyer l’e-mail » pour recevoir un nouveau lien.';
     }
   }
+  // « Vérifier mon e-mail » plus tard (9 décembre 2026) : le lien de l'e-mail ouvre une
+  // session ; on la donne à `mark_email_verified()` pour noter l'adresse comme vérifiée.
+  // Clé publique (anon) seulement, comme le site pilote.
+  var token = h.get('access_token');
+  if (!err && token) {
+    if (h.get('type') === 'magiclink') {
+      document.getElementById('title').textContent = 'E-mail vérifié';
+      document.getElementById('text').textContent = 'Ton adresse est vérifiée. Retourne dans l’app NextLap.';
+    }
+    fetch('https://wooesoouihkvknpprndz.supabase.co/rest/v1/rpc/mark_email_verified', {
+      method: 'POST',
+      headers: { 'apikey': 'sb_publishable_gm-kEYDIjWrIbsykdBzPLQ_Xsjo-IUm', 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: '{}'
+    }).catch(function () {});
+  }
   // On nettoie la barre d'adresse (codes techniques ajoutés par Supabase).
   if (location.hash || location.search) history.replaceState(null, '', location.pathname);
 </script>
